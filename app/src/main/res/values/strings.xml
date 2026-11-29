@@ -27,4 +27,13 @@
     <!-- Común -->
     <string name="volver">Volver</string>
     <string name="pantalla_pendiente">Pantalla pendiente de desarrollar</string>
+
+    <!-- Búsqueda de enfermeros -->
+    <string name="busqueda_titulo">Buscar enfermeros</string>
+    <string name="busqueda_subtitulo">Busca enfermeros por su nombre</string>
+    <string name="busqueda_placeholder">Nombre del enfermero</string>
+    <string name="busqueda_resultados">Resultados de búsqueda</string>
+    <string name="busqueda_sin_resultados">No se encontraron enfermeros</string>
+    <string name="busqueda_seleccionado">Enfermero seleccionado</string>
+    <string name="busqueda_volver">Volver</string>
 </resources>
