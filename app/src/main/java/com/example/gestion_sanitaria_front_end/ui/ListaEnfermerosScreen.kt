@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,22 +36,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gestion_sanitaria_front_end.R
+import com.example.gestion_sanitaria_front_end.data.enfermerosEjemplo
 
 @Composable
 fun ListaEnfermerosScreen(onVolver: () -> Unit) {
 
     var enfermeroSeleccionado by rememberSaveable { mutableStateOf("") }
 
-    val enfermeros = remember {
-        listOf(
-            Enfermero(nombre = "Laura Martínez", especialidad = "Enfermería general", icono = "👩‍⚕️"),
-            Enfermero(nombre = "Carlos García", especialidad = "Urgencias", icono = "👨‍⚕️"),
-            Enfermero(nombre = "Ana López", especialidad = "Pediatría", icono = "👩‍⚕️"),
-            Enfermero(nombre = "Miguel Torres", especialidad = "Quirófano", icono = "👨‍⚕️"),
-            Enfermero(nombre = "Sofía Navarro", especialidad = "Geriatría", icono = "👩‍⚕️"),
-            Enfermero(nombre = "David Ruiz", especialidad = "Cuidados intensivos", icono = "👨‍⚕️")
-        )
-    }
+    val enfermeros = enfermerosEjemplo
 
     LazyColumn(
         modifier = Modifier
@@ -104,13 +95,14 @@ fun ListaEnfermerosScreen(onVolver: () -> Unit) {
         }
 
         items(enfermeros, key = { it.nombre }) { enfermero ->
-            val seleccionado = enfermeroSeleccionado == enfermero.nombre
+            val nombre = stringResource(enfermero.nombre)
+            val seleccionado = enfermeroSeleccionado == nombre
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        enfermeroSeleccionado = if (seleccionado) "" else enfermero.nombre
+                        enfermeroSeleccionado = if (seleccionado) "" else nombre
                     },
                 colors = CardDefaults.cardColors(
                     containerColor = if (seleccionado) {
@@ -128,7 +120,7 @@ fun ListaEnfermerosScreen(onVolver: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = enfermero.icono,
+                        text = stringResource(enfermero.icono),
                         fontSize = 32.sp
                     )
 
@@ -136,7 +128,7 @@ fun ListaEnfermerosScreen(onVolver: () -> Unit) {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = enfermero.nombre,
+                            text = nombre,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             color = colorResource(R.color.texto_principal)
@@ -145,7 +137,7 @@ fun ListaEnfermerosScreen(onVolver: () -> Unit) {
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = enfermero.especialidad,
+                            text = stringResource(enfermero.especialidad),
                             fontSize = 14.sp,
                             color = colorResource(R.color.texto_secundario)
                         )
@@ -153,7 +145,7 @@ fun ListaEnfermerosScreen(onVolver: () -> Unit) {
 
                     if (seleccionado) {
                         Text(
-                            text = "✔",
+                            text = stringResource(R.string.lista_marca_seleccion),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = colorResource(R.color.verde_salud)
