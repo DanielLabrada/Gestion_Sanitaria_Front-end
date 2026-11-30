@@ -1,54 +1,53 @@
 package com.example.gestion_sanitaria_front_end.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import com.example.gestion_sanitaria_front_end.R
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/** Tema claro único, con los colores de values/colors.xml. */
 @Composable
-fun Gestion_Sanitaria_FrontendTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+fun Gestion_Sanitaria_FrontendTheme(content: @Composable () -> Unit) {
+    val blanco = colorResource(R.color.white)
+    val azul = colorResource(R.color.azul_sanitario)
+    val azulOscuro = colorResource(R.color.azul_sanitario_oscuro)
+    val azulClaro = colorResource(R.color.azul_claro)
+    val verde = colorResource(R.color.verde_salud)
+    val fondo = colorResource(R.color.fondo_app)
+    val texto = colorResource(R.color.texto_principal)
+    val textoSecundario = colorResource(R.color.texto_secundario)
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = lightColorScheme(
+        primary = azul,
+        onPrimary = blanco,
+        primaryContainer = azulClaro,
+        onPrimaryContainer = azulOscuro,
+        secondary = verde,
+        onSecondary = blanco,
+        secondaryContainer = azulClaro,
+        onSecondaryContainer = azulOscuro,
+        tertiary = azulOscuro,
+        onTertiary = blanco,
+        tertiaryContainer = azulClaro,
+        onTertiaryContainer = azulOscuro,
+        background = fondo,
+        onBackground = texto,
+        surface = fondo,
+        onSurface = texto,
+        surfaceVariant = azulClaro,
+        onSurfaceVariant = textoSecundario,
+        surfaceTint = azul,
+        surfaceContainerLowest = blanco,
+        surfaceContainerLow = blanco,
+        surfaceContainer = azulClaro,
+        surfaceContainerHigh = azulClaro,
+        surfaceContainerHighest = azulClaro,
+        outline = textoSecundario,
+        outlineVariant = textoSecundario,
+        error = colorResource(R.color.rojo_cruz),
+        onError = blanco
+    )
 
     MaterialTheme(
         colorScheme = colorScheme,

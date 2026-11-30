@@ -26,7 +26,6 @@
 
     <!-- Común -->
     <string name="volver">Volver</string>
-    <string name="pantalla_pendiente">Pantalla pendiente de desarrollar</string>
 
     <!-- Búsqueda de enfermeros -->
     <string name="busqueda_titulo">Buscar enfermeros</string>
@@ -34,8 +33,9 @@
     <string name="busqueda_placeholder">Nombre del enfermero</string>
     <string name="busqueda_resultados">Resultados de búsqueda</string>
     <string name="busqueda_sin_resultados">No se encontraron enfermeros</string>
-    <string name="busqueda_seleccionado">Enfermero seleccionado</string>
-    <string name="busqueda_volver">Volver</string>
+    <string name="busqueda_seleccionado">Enfermero seleccionado: %1$s</string>
+    <string name="busqueda_logo_descripcion">Logo de la pantalla de búsqueda</string>
+    <string name="busqueda_icono">🔎</string>
 
     <!-- Listar enfermeros -->
     <string name="lista_titulo">Enfermeros registrados</string>
@@ -43,4 +43,21 @@
     <string name="lista_logo_descripcion">Logo de la lista de enfermeros</string>
     <string name="lista_total">%1$d enfermeros registrados</string>
     <string name="lista_seleccionado">Enfermero seleccionado: %1$s</string>
+    <string name="lista_marca_seleccion">✔</string>
+
+    <!-- Enfermeros de ejemplo -->
+    <string name="nombre_laura">Laura Martínez</string>
+    <string name="especialidad_laura">Enfermería general</string>
+    <string name="nombre_carlos">Carlos García</string>
+    <string name="especialidad_carlos">Urgencias</string>
+    <string name="nombre_ana">Ana López</string>
+    <string name="especialidad_ana">Pediatría</string>
+    <string name="nombre_miguel">Miguel Torres</string>
+    <string name="especialidad_miguel">Quirófano</string>
+    <string name="nombre_sofia">Sofía Navarro</string>
+    <string name="especialidad_sofia">Geriatría</string>
+    <string name="nombre_david">David Ruiz</string>
+    <string name="especialidad_david">Cuidados intensivos</string>
+    <string name="icono_enfermera">👩‍⚕️</string>
+    <string name="icono_enfermero">👨‍⚕️</string>
 </resources>

@@ -1,8 +1,8 @@
 package com.example.gestion_sanitaria_front_end.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,27 +19,22 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gestion_sanitaria_front_end.R
-
-data class Enfermero(
-    val nombre: String,
-    val especialidad: String,
-    val icono: String
-)
+import com.example.gestion_sanitaria_front_end.data.enfermerosEjemplo
 
 @Composable
 fun BusquedaScreen(onVolver: () -> Unit) {
@@ -52,30 +47,12 @@ fun BusquedaScreen(onVolver: () -> Unit) {
         mutableStateOf("")
     }
 
-    // Datos de ejemplo para mostrar los 3 resultados
-    val enfermeros = remember {
-        listOf(
-            Enfermero(
-                nombre = "Laura Martínez",
-                especialidad = "Enfermería general",
-                icono = "👩‍⚕️"
-            ),
-            Enfermero(
-                nombre = "Carlos García",
-                especialidad = "Urgencias",
-                icono = "👨‍⚕️"
-            ),
-            Enfermero(
-                nombre = "Ana López",
-                especialidad = "Pediatría",
-                icono = "👩‍⚕️"
-            )
-        )
-    }
+    // Datos de ejemplo: se buscan solo los 3 primeros registros
+    val enfermeros = enfermerosEjemplo.take(3)
 
     // Filtrar enfermeros por nombre
     val resultados = enfermeros.filter {
-        it.nombre.contains(nombreBusqueda, ignoreCase = true)
+        stringResource(it.nombre).contains(nombreBusqueda, ignoreCase = true)
     }
 
     Column(
@@ -87,9 +64,10 @@ fun BusquedaScreen(onVolver: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Text(
-            text = "🔍",
-            fontSize = 40.sp
+        Image(
+            painter = painterResource(R.drawable.ic_logo_sanitario),
+            contentDescription = stringResource(R.string.busqueda_logo_descripcion),
+            modifier = Modifier.size(100.dp)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -123,11 +101,17 @@ fun BusquedaScreen(onVolver: () -> Unit) {
                 Text(stringResource(R.string.busqueda_placeholder))
             },
             leadingIcon = {
-                Text("🔎")
+                Text(stringResource(R.string.busqueda_icono))
             },
             singleLine = true,
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = colorResource(R.color.azul_sanitario),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = colorResource(R.color.white),
+                unfocusedContainerColor = colorResource(R.color.white),
+                focusedTextColor = colorResource(R.color.texto_principal),
+                unfocusedTextColor = colorResource(R.color.texto_principal),
+                unfocusedBorderColor = colorResource(R.color.texto_secundario),
+                unfocusedLabelColor = colorResource(R.color.texto_secundario),
+                focusedBorderColor = colorResource(R.color.azul_sanitario),
                 focusedLabelColor = colorResource(R.color.azul_sanitario),
                 cursorColor = colorResource(R.color.azul_sanitario)
             )
@@ -157,17 +141,18 @@ fun BusquedaScreen(onVolver: () -> Unit) {
         } else {
 
             resultados.forEach { enfermero ->
+                val nombre = stringResource(enfermero.nombre)
 
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp)
                         .clickable {
-                            enfermeroSeleccionado = enfermero.nombre
+                            enfermeroSeleccionado = nombre
                         },
                     colors = CardDefaults.cardColors(
                         containerColor = if (
-                            enfermeroSeleccionado == enfermero.nombre
+                            enfermeroSeleccionado == nombre
                         ) {
                             colorResource(R.color.azul_claro)
                         } else {
@@ -187,7 +172,7 @@ fun BusquedaScreen(onVolver: () -> Unit) {
                     ) {
 
                         Text(
-                            text = enfermero.icono,
+                            text = stringResource(enfermero.icono),
                             fontSize = 32.sp
                         )
 
@@ -198,7 +183,7 @@ fun BusquedaScreen(onVolver: () -> Unit) {
                         ) {
 
                             Text(
-                                text = enfermero.nombre,
+                                text = nombre,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = colorResource(R.color.texto_principal)
@@ -207,7 +192,7 @@ fun BusquedaScreen(onVolver: () -> Unit) {
                             Spacer(modifier = Modifier.height(4.dp))
 
                             Text(
-                                text = enfermero.especialidad,
+                                text = stringResource(enfermero.especialidad),
                                 fontSize = 14.sp,
                                 color = colorResource(R.color.texto_secundario)
                             )
@@ -223,7 +208,7 @@ fun BusquedaScreen(onVolver: () -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "${stringResource(R.string.busqueda_seleccionado)}: $enfermeroSeleccionado",
+                text = stringResource(R.string.busqueda_seleccionado, enfermeroSeleccionado),
                 color = colorResource(R.color.verde_salud),
                 fontWeight = FontWeight.Bold
             )
@@ -235,7 +220,8 @@ fun BusquedaScreen(onVolver: () -> Unit) {
             onClick = onVolver,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
-                containerColor = colorResource(R.color.azul_sanitario)
+                containerColor = colorResource(R.color.azul_sanitario),
+                contentColor = colorResource(R.color.white)
             )
         ) {
             Text(stringResource(R.string.volver))
