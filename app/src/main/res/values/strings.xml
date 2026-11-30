@@ -36,4 +36,11 @@
     <string name="busqueda_sin_resultados">No se encontraron enfermeros</string>
     <string name="busqueda_seleccionado">Enfermero seleccionado</string>
     <string name="busqueda_volver">Volver</string>
+
+    <!-- Listar enfermeros -->
+    <string name="lista_titulo">Enfermeros registrados</string>
+    <string name="lista_subtitulo">Información de todos los enfermeros del centro</string>
+    <string name="lista_logo_descripcion">Logo de la lista de enfermeros</string>
+    <string name="lista_total">%1$d enfermeros registrados</string>
+    <string name="lista_seleccionado">Enfermero seleccionado: %1$s</string>
 </resources>
