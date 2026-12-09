@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -43,17 +44,21 @@ import com.example.gestion_sanitaria_front_end.R
 
 /**
  * Pantalla de validación de login de un enfermero.
- * Todavía no se conecta con el back-end: el botón Entrar solo comprueba
- * que los campos no estén vacíos y muestra un mensaje.
+ * El botón Entrar envía usuario y contraseña al back-end (POST /nurse/login)
+ * a través del NurseViewModel, y muestra el resultado que recibe en [estado].
  */
 @Composable
-fun LoginScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
+fun LoginScreen(
+    estado: EstadoLogin?,
+    onEntrar: (usuario: String, password: String) -> Unit,
+    onCambioCampos: () -> Unit,
+    onVolver: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     // Valores que cambian con la interacción del usuario (mutableState)
     var usuario by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var mostrarPassword by rememberSaveable { mutableStateOf(false) }
-    // null = aún no se ha pulsado Entrar, true = login correcto, false = faltan datos
-    var loginCorrecto by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
     val coloresCampo = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = colorResource(R.color.azul_sanitario),
@@ -101,7 +106,7 @@ fun LoginScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
             value = usuario,
             onValueChange = {
                 usuario = it
-                loginCorrecto = null
+                onCambioCampos()
             },
             label = { Text(stringResource(R.string.login_usuario)) },
             singleLine = true,
@@ -115,7 +120,7 @@ fun LoginScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
             value = password,
             onValueChange = {
                 password = it
-                loginCorrecto = null
+                onCambioCampos()
             },
             label = { Text(stringResource(R.string.login_password)) },
             singleLine = true,
@@ -147,7 +152,8 @@ fun LoginScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
 
         Button(
-            onClick = { loginCorrecto = usuario.isNotBlank() && password.isNotBlank() },
+            onClick = { onEntrar(usuario, password) },
+            enabled = estado != EstadoLogin.CARGANDO,
             colors = ButtonDefaults.buttonColors(
                 containerColor = colorResource(R.color.azul_sanitario),
                 contentColor = colorResource(R.color.white)
@@ -157,26 +163,22 @@ fun LoginScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
             Text(stringResource(R.string.login_boton_entrar))
         }
 
-        // Mensaje según el resultado de pulsar Entrar
-        when (loginCorrecto) {
-            true -> {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.login_correcto, usuario),
-                    color = colorResource(R.color.verde_salud),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
-            false -> {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.login_error_vacio),
-                    color = colorResource(R.color.rojo_cruz),
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
+        // Mensaje según la respuesta del back-end
+        if (estado != null) {
+            Spacer(Modifier.height(16.dp))
+        }
+        when (estado) {
+            EstadoLogin.CARGANDO ->
+                CircularProgressIndicator(color = colorResource(R.color.azul_sanitario))
+            EstadoLogin.CORRECTO -> Text(
+                text = stringResource(R.string.login_correcto, usuario),
+                color = colorResource(R.color.verde_salud),
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            EstadoLogin.INCORRECTO -> MensajeLoginError(stringResource(R.string.login_incorrecto))
+            EstadoLogin.CAMPOS_VACIOS -> MensajeLoginError(stringResource(R.string.login_error_vacio))
+            EstadoLogin.ERROR_CONEXION -> MensajeErrorConexion(onReintentar = null)
             null -> {}
         }
 
@@ -191,8 +193,18 @@ fun LoginScreen(onVolver: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+private fun MensajeLoginError(texto: String) {
+    Text(
+        text = texto,
+        color = colorResource(R.color.rojo_cruz),
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    LoginScreen(onVolver = {})
+    LoginScreen(estado = null, onEntrar = { _, _ -> }, onCambioCampos = {}, onVolver = {})
 }

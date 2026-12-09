@@ -2,9 +2,7 @@ package com.example.gestion_sanitaria_front_end.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,14 +10,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,28 +31,26 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gestion_sanitaria_front_end.R
-import com.example.gestion_sanitaria_front_end.data.enfermerosEjemplo
+import com.example.gestion_sanitaria_front_end.data.Nurse
 
+/** Búsqueda de un enfermero por su nombre completo (GET /nurse/{name}). */
 @Composable
-fun BusquedaScreen(onVolver: () -> Unit) {
+fun BusquedaScreen(
+    estado: EstadoBusqueda?,
+    onBuscar: (nombre: String) -> Unit,
+    onVolver: () -> Unit
+) {
+    var nombreBusqueda by rememberSaveable { mutableStateOf("") }
+    var seleccionado by rememberSaveable { mutableStateOf(false) }
 
-    var nombreBusqueda by rememberSaveable {
-        mutableStateOf("")
-    }
-
-    var enfermeroSeleccionado by rememberSaveable {
-        mutableStateOf("")
-    }
-
-    // Datos de ejemplo: se buscan solo los 3 primeros registros
-    val enfermeros = enfermerosEjemplo.take(3)
-
-    // Filtrar enfermeros por nombre
-    val resultados = enfermeros.filter {
-        stringResource(it.nombre).contains(nombreBusqueda, ignoreCase = true)
+    val buscar = {
+        seleccionado = false
+        onBuscar(nombreBusqueda)
     }
 
     Column(
@@ -92,18 +90,13 @@ fun BusquedaScreen(onVolver: () -> Unit) {
         // Campo de búsqueda
         OutlinedTextField(
             value = nombreBusqueda,
-            onValueChange = {
-                nombreBusqueda = it
-                enfermeroSeleccionado = ""
-            },
+            onValueChange = { nombreBusqueda = it },
             modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(stringResource(R.string.busqueda_placeholder))
-            },
-            leadingIcon = {
-                Text(stringResource(R.string.busqueda_icono))
-            },
+            label = { Text(stringResource(R.string.busqueda_placeholder)) },
+            leadingIcon = { Text(stringResource(R.string.busqueda_icono)) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { buscar() }),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = colorResource(R.color.white),
                 unfocusedContainerColor = colorResource(R.color.white),
@@ -117,6 +110,20 @@ fun BusquedaScreen(onVolver: () -> Unit) {
             )
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = buscar,
+            enabled = estado != EstadoBusqueda.Cargando,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colorResource(R.color.azul_sanitario),
+                contentColor = colorResource(R.color.white)
+            )
+        ) {
+            Text(stringResource(R.string.busqueda_boton))
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
@@ -129,102 +136,62 @@ fun BusquedaScreen(onVolver: () -> Unit) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Resultados
-        if (resultados.isEmpty()) {
+        // Resultado según el estado de la búsqueda
+        when (estado) {
+            null -> Text(
+                text = stringResource(R.string.busqueda_ayuda),
+                color = colorResource(R.color.texto_secundario)
+            )
 
-            Text(
+            EstadoBusqueda.Cargando ->
+                CircularProgressIndicator(color = colorResource(R.color.azul_sanitario))
+
+            EstadoBusqueda.NoEncontrado -> Text(
                 text = stringResource(R.string.busqueda_sin_resultados),
                 color = colorResource(R.color.texto_secundario),
                 modifier = Modifier.padding(16.dp)
             )
 
-        } else {
+            EstadoBusqueda.Error -> MensajeErrorConexion(onReintentar = null)
 
-            resultados.forEach { enfermero ->
-                val nombre = stringResource(enfermero.nombre)
+            is EstadoBusqueda.Encontrado -> {
+                TarjetaEnfermero(
+                    enfermero = estado.enfermero,
+                    seleccionado = seleccionado,
+                    onClick = { seleccionado = !seleccionado }
+                )
 
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                        .clickable {
-                            enfermeroSeleccionado = nombre
-                        },
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (
-                            enfermeroSeleccionado == nombre
-                        ) {
-                            colorResource(R.color.azul_claro)
-                        } else {
-                            colorResource(R.color.white)
-                        }
-                    ),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 3.dp
+                if (seleccionado) {
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = stringResource(R.string.busqueda_seleccionado, estado.enfermero.fullName),
+                        color = colorResource(R.color.verde_salud),
+                        fontWeight = FontWeight.Bold
                     )
-                ) {
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        Text(
-                            text = stringResource(enfermero.icono),
-                            fontSize = 32.sp
-                        )
-
-                        Spacer(modifier = Modifier.size(16.dp))
-
-                        Column(
-                            modifier = Modifier.weight(1f)
-                        ) {
-
-                            Text(
-                                text = nombre,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = colorResource(R.color.texto_principal)
-                            )
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Text(
-                                text = stringResource(enfermero.especialidad),
-                                fontSize = 14.sp,
-                                color = colorResource(R.color.texto_secundario)
-                            )
-                        }
-                    }
                 }
             }
         }
 
-        // Información del enfermero seleccionado
-        if (enfermeroSeleccionado.isNotEmpty()) {
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(R.string.busqueda_seleccionado, enfermeroSeleccionado),
-                color = colorResource(R.color.verde_salud),
-                fontWeight = FontWeight.Bold
-            )
-        }
-
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
-            onClick = onVolver,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colorResource(R.color.azul_sanitario),
-                contentColor = colorResource(R.color.white)
+        OutlinedButton(onClick = onVolver, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.volver),
+                color = colorResource(R.color.azul_sanitario)
             )
-        ) {
-            Text(stringResource(R.string.volver))
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BusquedaScreenPreview() {
+    BusquedaScreen(
+        estado = EstadoBusqueda.Encontrado(
+            Nurse(id = 1, fullName = "María García López", username = "mgarcia")
+        ),
+        onBuscar = {},
+        onVolver = {}
+    )
 }
