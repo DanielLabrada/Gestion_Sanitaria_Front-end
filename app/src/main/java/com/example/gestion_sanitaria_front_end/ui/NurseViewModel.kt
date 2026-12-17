@@ -21,6 +21,13 @@ sealed interface EstadoBusqueda {
     data object Error : EstadoBusqueda
 }
 
+
+sealed interface EstadoRegistro {
+    data object Cargando : EstadoRegistro
+    data object Registrado : EstadoRegistro
+    data object DatosInvalidos : EstadoRegistro
+    data object Error : EstadoRegistro
+}
 /**
  * ViewModel compartido por todas las pantallas: guarda los datos que llegan
  * del back-end para que no se pierdan al navegar o al girar la pantalla.
@@ -108,5 +115,40 @@ class NurseViewModel(private val api: NurseApi = RetrofitClient.nurseApi) : View
 
     fun limpiarBusqueda() {
         estadoBusqueda = null
+    }
+
+    // ---------- Registro ----------
+    var estadoRegistro by mutableStateOf<EstadoRegistro?>(null)
+        private set
+
+    fun registrarEnfermero(enfermero: Nurse) {
+        if (enfermero.fullName.isBlank() ||
+            enfermero.username.isBlank() ||
+            enfermero.password.isNullOrBlank()
+        ) {
+            estadoRegistro = EstadoRegistro.DatosInvalidos
+            return
+        }
+
+        estadoRegistro = EstadoRegistro.Cargando
+
+        viewModelScope.launch {
+            estadoRegistro = try {
+                val respuesta = api.registrar(enfermero)
+
+                when {
+                    respuesta.isSuccessful -> EstadoRegistro.Registrado
+                    respuesta.code() == 400 -> EstadoRegistro.DatosInvalidos
+                    else -> EstadoRegistro.Error
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("REGISTRO_ERROR", "Error al registrar enfermero", e)
+                EstadoRegistro.Error
+            }
+        }
+    }
+
+    fun reiniciarRegistro() {
+        estadoRegistro = null
     }
 }

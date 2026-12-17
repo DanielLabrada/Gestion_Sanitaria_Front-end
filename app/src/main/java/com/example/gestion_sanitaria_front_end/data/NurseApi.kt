@@ -20,4 +20,9 @@ interface NurseApi {
     /** GET /nurse/{name} → enfermero con ese nombre completo, o 404 si no existe. */
     @GET("name/{name}")
     suspend fun buscarPorNombre(@Path("name") nombre: String): Response<Nurse>
+
+    /** POST /nurse/create → registra un nuevo enfermero. */
+    @POST("create")
+    suspend fun registrar(@Body enfermero: Nurse): Response<Nurse>
+
 }

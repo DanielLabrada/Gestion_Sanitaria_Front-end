@@ -14,6 +14,7 @@ object Rutas {
     const val LOGIN = "login"
     const val LISTAR = "listar_enfermeros"
     const val BUSCAR = "buscar_enfermeros"
+    const val REGISTRO = "registro"
 }
 
 /**
@@ -38,7 +39,12 @@ fun Navegacion(modifier: Modifier = Modifier, viewModel: NurseViewModel = viewMo
                 onIrBuscar = {
                     viewModel.limpiarBusqueda()
                     navController.navigate(Rutas.BUSCAR)
+                },
+                onIrRegistro = {
+                    viewModel.reiniciarRegistro()
+                    navController.navigate(Rutas.REGISTRO)
                 }
+
             )
         }
         composable(Rutas.LOGIN) {
@@ -49,6 +55,16 @@ fun Navegacion(modifier: Modifier = Modifier, viewModel: NurseViewModel = viewMo
                 onVolver = volver
             )
         }
+
+        composable(Rutas.REGISTRO) {
+            RegistroScreen(
+                estado = viewModel.estadoRegistro,
+                onRegistrar = viewModel::registrarEnfermero,
+                onCambioCampos = viewModel::reiniciarRegistro,
+                onVolver = volver
+            )
+        }
+
         composable(Rutas.LISTAR) {
             // Se piden los enfermeros al back-end cada vez que se abre la lista
             LaunchedEffect(Unit) { viewModel.cargarEnfermeros() }
