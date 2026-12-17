@@ -46,6 +46,7 @@ fun HomeScreen(
     onIrLogin: () -> Unit,
     onIrListar: () -> Unit,
     onIrBuscar: () -> Unit,
+    onIrRegistro: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Interacción con mutableState: mostrar/ocultar la información de la app
@@ -91,6 +92,17 @@ fun HomeScreen(
         Button(onClick = onIrLogin, colors = colorBoton, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.home_boton_login))
         }
+
+        Spacer(Modifier.height(12.dp))
+
+        Button(
+            onClick = onIrRegistro,
+            colors = colorBoton,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Registrarse")
+        }
+
         Spacer(Modifier.height(12.dp))
         Button(onClick = onIrListar, colors = colorBoton, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.home_boton_listar))
@@ -133,5 +145,5 @@ fun HomeScreen(
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen(onIrLogin = {}, onIrListar = {}, onIrBuscar = {})
+    HomeScreen(onIrLogin = {}, onIrListar = {}, onIrBuscar = {}, onIrRegistro = {})
 }
